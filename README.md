@@ -77,6 +77,46 @@ Bot: [Displays 10-step detailed career roadmap]
 - **Frontend**: HTML5, CSS3, JavaScript (Vanilla)
 - **Features**: RESTful API, Responsive Design, Real-time Chat
 
+## 🏗️ Architecture
+
+```mermaid
+flowchart LR
+    U[User] --> FE[templates/index.html<br/>static/main.js + style.css]
+    FE -->|POST /chat| API[Flask app.py]
+    FE -->|GET /roadmap/:title| API
+    FE -->|GET /history| API
+    API --> BOT[CareerChatbot class]
+    BOT --> KB[(In-memory career knowledge base<br/>categories · keywords · careers · 10-step roadmaps)]
+    BOT --> H[(Conversation history)]
+    API -->|JSON| FE
+    FE --> RM[Visual step-by-step roadmap]
+```
+
+## 🔄 Workflow
+
+```mermaid
+flowchart TD
+    A[User types interests] --> B[Pre-process: lowercase, trim]
+    B --> C[Intent detection<br/>career · roadmap · salary · education · skills]
+    B --> D[Interest extraction<br/>keyword → category]
+    C & D --> E[Collect careers for matched categories]
+    E --> F[Format reply: description, skills,<br/>salary range, growth, education]
+    F --> G[User picks a career]
+    G --> H[Roadmap endpoint returns the 10-step path]
+    H --> I[Frontend draws the roadmap]
+```
+
+## 🧠 Algorithms used
+
+| Algorithm | Used for | Where |
+|---|---|---|
+| **Keyword-based intent classification** (multi-label: a message can ask about salary *and* skills) | Deciding what the user wants; defaults to `career_search` | `analyze_user_intent()` |
+| **Keyword → category matching** over a curated knowledge base | Mapping interests such as "coding" or "patient care" to career families | `extract_interests()` |
+| **Rule-based response generation** with templates | Building the answer from matched careers and intents | `format_career_response()` |
+| **Ordered roadmap lookup** | 10-step career paths with durations | `generate_roadmap_response()`, `/roadmap/<title>` |
+
+No trained ML model is used: the bot is a transparent rule-based NLP system, so every suggestion can be traced back to the keyword that triggered it.
+
 ## 📡 API Endpoints
 
 ```bash
